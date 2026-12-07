@@ -64,19 +64,42 @@ return `<a class="tile" href="#${c.id}" style="--c:${c.c}">${svg(c.id)}<div><h2>
 }).join('');
 };
 
+// Oyunlar: her oyun kendi dosyasında (js/ritmik.js gibi), burada sadece kaydı var
+const games={
+'ritmik-sayma':{name:'Ritmik Sayma',cat:'matematik',desc:'2 ile 9 arasında bir sayı seç, serideki boşlukları 1 dakikada doldur.',mod:()=>window.RitmikSayma},
+'ritmik-bulmaca':{name:'Ritmik Bulmaca',cat:'matematik',desc:'Ritmik sayma sorularını çöz, cevapları sayılarla çengel bulmacaya yaz. Süre 3 dakika.',mod:()=>window.RitmikBulmaca}
+};
+let live=null;
+const gameCard=([id,g])=>`<a class="game" href="#${id}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#22304A"/><path d="M19 15l14 9-14 9z" fill="#FFF6E8"/></svg><span><b>${g.name}</b><small>${g.desc}</small></span></a>`;
+
+const showGame=(id,g)=>{
+const c=cats.find(x=>x.id===g.cat);
+document.title=g.name+' · Defne\'nin Öğrenme Merkezi';
+sec.style.setProperty('--c',c.c);
+sec.innerHTML=`<a class="back" href="#${c.id}">${arrow}${c.name}</a>
+<div class="game-head"><h1>${g.name}</h1></div>
+<div id="game-root"></div>`;
+const m=g.mod();
+if(m){live=m;m.mount(document.getElementById('game-root'))}
+else document.getElementById('game-root').innerHTML='<div class="box empty"><h3>Oyun yüklenemedi</h3></div>';
+};
+
 const show=()=>{
-const id=location.hash.slice(1),c=cats.find(x=>x.id===id);
-document.body.classList.toggle('in-sec',!!c);
+if(live){live.unmount();live=null}
+const id=location.hash.slice(1),c=cats.find(x=>x.id===id),g=games[id];
+document.body.classList.toggle('in-sec',!!(c||g));
+if(g)return showGame(id,g);
 if(!c){document.title='Defne\'nin Öğrenme Merkezi';return}
 document.title=c.name+' · Defne\'nin Öğrenme Merkezi';
 sec.style.setProperty('--c',c.c);
 const items=(content[c.id]||[]).slice().sort((a,b)=>String(b.tarih||'').localeCompare(String(a.tarih||'')));
+const myGames=Object.entries(games).filter(([,g])=>g.cat===c.id);
 const list=items.length
 ?`<div class="items">${items.map(card).join('')}</div>`
 :`<div class="box empty"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#book"/></svg><h3>Henüz içerik yok</h3><p>Defne bu bölümü hazırlıyor. İlk çalışmasını eklediğinde burada görünecek.</p></div>`;
 sec.innerHTML=`<a class="back" href="#">${arrow}Ana sayfa</a>
 <div class="band"><div><h1>${c.name}</h1><p>${c.intro}</p></div>${svg(c.id,c.name)}</div>
-<div class="plan"><div class="work"><h2 class="sub-h">Çalışmalarım</h2>${list}</div>
+<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}<h2 class="sub-h">Çalışmalarım</h2>${list}</div>
 <div class="box"><h3>Bu bölümde neler olacak</h3><ul class="chips">${c.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
 };
 
@@ -92,5 +115,6 @@ content[c.id]=Array.isArray(d)?d.filter(x=>x&&typeof x==='object'&&x.baslik):[];
 renderGrid();
 show();
 window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
-Promise.all(cats.map(load)).then(()=>{renderGrid();show()});
+// İçerik gelince yeniden çiz; oyun oynanıyorsa oyunu bozma
+Promise.all(cats.map(load)).then(()=>{renderGrid();if(!games[location.hash.slice(1)])show()});
 }
