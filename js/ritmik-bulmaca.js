@@ -1,7 +1,7 @@
 // Ritmik Bulmaca
 // Her ipucu bir ritmik sayma sorusu: "5'ten başlayarak 3'er 3'er ritmik sayarken 5. sayı nedir?"
-// Başlangıç sayısı sayılmaz: 8, 11, 14, 17, 20 → cevap 20.
-// Cevap sayının yazıyla bitişik hâli (20 → YİRMİ) ve cevaplar bir çengel bulmacada kesişir.
+// Başlangıç sayısı 1. sayıdır: 5, 8, 11, 14, 17 → cevap 17.
+// Cevap sayının yazıyla bitişik hâli (17 → ONYEDİ) ve cevaplar bir çengel bulmacada kesişir.
 // Soruya (hücre ya da ipucu) dokununca 4 yazılı cevap çıkar; doğrusu seçilince kelime
 // bulmacaya yazılır. Tablet ve telefon için klavye yok. Süre 3 dakika;
 // bir bulmaca bitince yenisi gelir. Puan = çözülen soru sayısı. Rekor bu cihazda saklanır.
@@ -23,7 +23,7 @@ const stop=()=>{if(tick){clearInterval(tick);tick=null}};
 // ---- Soru üretimi ----
 const question=()=>{
 for(;;){
-const start=rnd(1,10),step=rnd(2,9),pos=rnd(3,8),ans=start+pos*step; // başlangıç sayılmaz: 5'ten 3'er → 8 (1.), 11 (2.) …
+const start=rnd(1,10),step=rnd(2,9),pos=rnd(3,8),ans=start+(pos-1)*step; // başlangıç 1. sayıdır: 5'ten 3'er → 5 (1.), 8 (2.) …
 if(ans>100)continue;
 const letters=[...word(ans)];
 if(letters.length<3||letters.length>9)continue;
@@ -112,7 +112,7 @@ stop();
 el.innerHTML=`<div class="rs-card">
 <h2 class="rs-h">Sayılarla çengel bulmaca</h2>
 <p class="rs-p">Her soru bir ritmik sayma sorusu. Bir soruya dokun, altında 4 cevap çıkar. Doğru cevabı seçince bulmacaya yazılır ve yeşile döner. Süren 3 dakika!</p>
-<div class="rb-ex"><b>Örnek:</b> 5'ten başlayarak 3'er 3'er ritmik sayarken 5. sayı nedir?<br>5'ten sonra 8, 11, 14, 17, <b>20</b> → <span class="rb-ans">YİRMİ</span></div>
+<div class="rb-ex"><b>Örnek:</b> 5'ten başlayarak 3'er 3'er ritmik sayarken 5. sayı nedir?<br>5, 8, 11, 14, <b>17</b> → <span class="rb-ans">ONYEDİ</span></div>
 <div class="rs-actions"><button type="button" class="rs-go" id="rb-start">Başla</button>${best()?`<span class="rb-best">Rekorum: ${best()} soru</span>`:''}</div>
 </div>`;
 };
@@ -227,7 +227,7 @@ paint();afterSolve();
 }else{
 mistakes++;w.tried.add(v);
 const s=w.start,t=w.step;
-el.querySelector('#rs-hint').textContent=`${v} değil. ${s}${ABL[s]} sonra say: ${s+t}, ${s+2*t}, … ${w.pos}. sayıyı bul.`;
+el.querySelector('#rs-hint').textContent=`${v} değil. Tekrar say: ${s}, ${s+t}, ${s+2*t}, … ${w.pos}. sayıyı bul.`;
 if(btn){btn.classList.add('no','shake');btn.disabled=true}
 }
 };
