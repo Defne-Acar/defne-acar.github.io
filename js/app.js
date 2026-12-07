@@ -22,7 +22,7 @@ favoriler:`<path d="M110 104C70 78 52 58 52 40a24 24 0 0 1 58-12 24 24 0 0 1 58 
 <path d="M190 52l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#F5B83D"/><path d="M30 70l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFF6E8"/><circle cx="196" cy="20" r="6" fill="#FFF6E8"/>`
 };
 const cats=[
-{id:'matematik',name:'Matematik',sub:'Çalıştığım konular ve çözdüklerim',c:'#EE6A4C',intro:'Matematikte çalıştığım konular, çözdüğüm problemler ve rekorlarım burada.',plan:['Toplama & çıkarma','Çarpım tablosu','Kesirler','Saat okuma','Para hesabı','Zekâ bulmacaları']},
+{id:'matematik',name:'Matematik',sub:'Çalıştığım konular ve çözdüklerim',c:'#EE6A4C',intro:'Matematikte çalıştığım konular, çözdüğüm problemler ve rekorlarım burada.',plan:['Toplama & çıkarma','Çarpım tablosu','Kesirler','Saat okuma','Para hesabı','Zekâ bulmacaları'],works:false},
 {id:'ingilizce',name:'İngilizce',sub:'Öğrendiğim kelimeler ve cümleler',c:'#8FD3C7',intro:'İngilizcede öğrendiğim kelimeleri, kurduğum cümleleri ve okuduklarımı paylaşıyorum.',plan:['Günün kelimesi','Renkler & sayılar','Hayvanlar','Kısa hikâyeler','Şarkılar','Kelime kartları']},
 {id:'ispanyolca',name:'İspanyolca',sub:'Yeni öğrenmeye başladığım dil',c:'#F5B83D',intro:'İspanyolcada adım adım ilerliyorum. Öğrendiklerim burada.',plan:['Selamlaşma','Sayılar 1–20','Renkler','Aile','Yiyecekler','Kelime oyunu']},
 {id:'kitap',name:'Kitap & Yorum',sub:'Okuduğum kitaplar ve yorumlarım',c:'#7CC496',intro:'Okuduğum kitaplar, verdiğim puanlar ve onlar hakkında düşündüklerim.',plan:['Okuduğum kitaplar','Kitap yorumlarım','Yıldız puanlarım','Okuma listem','Favori karakterler']},
@@ -100,7 +100,7 @@ const list=items.length
 :`<div class="box empty"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#book"/></svg><h3>Henüz içerik yok</h3><p>Defne bu bölümü hazırlıyor. İlk çalışmasını eklediğinde burada görünecek.</p></div>`;
 sec.innerHTML=`<a class="back" href="#">${arrow}Ana sayfa</a>
 <div class="band"><div><h1>${c.name}</h1><p>${c.intro}</p></div>${svg(c.id,c.name)}</div>
-<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}<h2 class="sub-h">Çalışmalarım</h2>${list}</div>
+<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}${c.works===false?'':`<h2 class="sub-h">Çalışmalarım</h2>${list}`}</div>
 <div class="box"><h3>Bu bölümde neler olacak</h3><ul class="chips">${c.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
 };
 
@@ -117,5 +117,6 @@ renderGrid();
 show();
 window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
 // İçerik gelince yeniden çiz; oyun oynanıyorsa oyunu bozma
-Promise.all(cats.map(load)).then(()=>{renderGrid();if(!games[location.hash.slice(1)])show()});
+// works:false olan kategoride (Matematik) Çalışmalarım bölümü ve dosyası yok
+Promise.all(cats.filter(c=>c.works!==false).map(load)).then(()=>{renderGrid();if(!games[location.hash.slice(1)])show()});
 }
