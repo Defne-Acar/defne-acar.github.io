@@ -64,6 +64,12 @@ body.in-sec .sec{display:block}
 .item-body{padding:16px 18px 18px}
 .item h3{font-size:21px;font-weight:600}
 .item p{margin:8px 0 0;font-size:16px}
+.item .by{margin:2px 0 0;font-size:15px;color:var(--muted)}
+.item .note{margin:10px 0 0}
+.ext{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink);font:600 15px Fredoka,system-ui,sans-serif;text-decoration:none}
+.ext svg{width:16px;height:16px}
+.ext:hover{background:var(--c);color:var(--tink)}
+.ext:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;color:var(--muted);font-size:14px}
 .stars{color:#E39A0B;letter-spacing:2px}
 .stars .off{color:color-mix(in srgb,var(--ink) 20%,transparent)}

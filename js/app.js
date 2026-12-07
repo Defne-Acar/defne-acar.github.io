@@ -25,7 +25,7 @@ const cats=[
 {id:'matematik',name:'Matematik',sub:'Çalıştığım konular ve çözdüklerim',c:'#EE6A4C',intro:'Matematikte çalıştığım konular, çözdüğüm problemler ve rekorlarım burada.',plan:['Toplama & çıkarma','Çarpım tablosu','Kesirler','Saat okuma','Para hesabı','Zekâ bulmacaları'],works:false},
 {id:'ingilizce',name:'İngilizce',sub:'Öğrendiğim kelimeler ve cümleler',c:'#8FD3C7',intro:'İngilizcede öğrendiğim kelimeleri, kurduğum cümleleri ve okuduklarımı paylaşıyorum.',plan:['Günün kelimesi','Renkler & sayılar','Hayvanlar','Kısa hikâyeler','Şarkılar','Kelime kartları']},
 {id:'ispanyolca',name:'İspanyolca',sub:'Yeni öğrenmeye başladığım dil',c:'#F5B83D',intro:'İspanyolcada adım adım ilerliyorum. Öğrendiklerim burada.',plan:['Selamlaşma','Sayılar 1–20','Renkler','Aile','Yiyecekler','Kelime oyunu']},
-{id:'kitap',name:'Kitap & Yorum',sub:'Okuduğum kitaplar ve yorumlarım',c:'#7CC496',intro:'Okuduğum kitaplar, verdiğim puanlar ve onlar hakkında düşündüklerim.',plan:['Okuduğum kitaplar','Kitap yorumlarım','Yıldız puanlarım','Okuma listem','Favori karakterler']},
+{id:'kitap',name:'Kitap & Yorum',sub:'Okuduğum kitaplar ve yorumlarım',c:'#7CC496',intro:'Okuduğum kitaplar, verdiğim puanlar ve onlar hakkında düşündüklerim.',plan:['Okuduğum kitaplar','Kitap yorumlarım','Yıldız puanlarım','Okuma listem','Favori karakterler'],worksTitle:''},
 {id:'hobiler',name:'Hobilerim',sub:'Yaptıklarım ve sevdiğim uğraşlar',c:'#F7A8B8',intro:'Yaptığım resimler, projelerim ve denediğim yeni şeyler.',plan:['Resim galerim','El işi projeleri','Müzik','Spor','Denemek istediklerim']},
 {id:'favoriler',name:'Favorilerim',sub:'En sevdiğim şeyler',c:'#B9A8F0',intro:'En sevdiğim yemekler, hayvanlar, filmler ve oyunlar.',plan:['Yemekler','Hayvanlar','Filmler','Oyunlar','Renkler']}
 ];
@@ -49,12 +49,19 @@ return n?`<span class="stars" role="img" aria-label="5 üzerinden ${n} yıldız"
 // Görsel yolu sadece site içindeki dosyalar olabilir (content/...).
 const safeImg=p=>typeof p==='string'&&/^content\/[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(p)&&!p.includes('..')?p:'';
 
+// Dış bağlantı sadece https olabilir (ör. Goodreads sayfası)
+const safeLink=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+const linkName=u=>/(^|\.)goodreads\.com$/.test(new URL(u).hostname)?'Goodreads\'te gör':'Bağlantıyı aç';
+
 const card=it=>{
-const img=safeImg(it.gorsel);
+const img=safeImg(it.gorsel),link=safeLink(it.link);
 return `<article class="item">${img?`<img src="${esc(img)}" alt="${esc(it.baslik)}" loading="lazy">`:''}
 <div class="item-body"><h3>${esc(it.baslik)}</h3>
-<div class="meta">${it.tarih?`<time datetime="${esc(it.tarih)}">${esc(fmtDate(it.tarih))}</time>`:''}${stars(it.puan)}</div>
-${it.not?`<p>${esc(it.not)}</p>`:''}</div></article>`;
+${it.yazar?`<p class="by">${esc(it.yazar)}</p>`:''}
+${it.tarih||it.puan?`<div class="meta">${it.tarih?`<time datetime="${esc(it.tarih)}">${esc(fmtDate(it.tarih))}</time>`:''}${stars(it.puan)}</div>`:''}
+${it.not?`<p class="note">${esc(it.not)}</p>`:''}
+${link?`<a class="ext" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${linkName(link)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:''}
+</div></article>`;
 };
 
 const renderGrid=()=>{
@@ -100,18 +107,20 @@ const list=items.length
 :`<div class="box empty"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#book"/></svg><h3>Henüz içerik yok</h3><p>Defne bu bölümü hazırlıyor. İlk çalışmasını eklediğinde burada görünecek.</p></div>`;
 sec.innerHTML=`<a class="back" href="#">${arrow}Ana sayfa</a>
 <div class="band"><div><h1>${c.name}</h1><p>${c.intro}</p></div>${svg(c.id,c.name)}</div>
-<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}${c.works===false?'':`<h2 class="sub-h">Çalışmalarım</h2>${list}`}</div>
+<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}${c.works===false?'':`${(c.worksTitle??'Çalışmalarım')?`<h2 class="sub-h">${c.worksTitle??'Çalışmalarım'}</h2>`:''}${list}`}</div>
 <div class="box"><h3>Bu bölümde neler olacak</h3><ul class="chips">${c.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
 };
 
-const load=async c=>{
-try{
-const r=await fetch(`content/${c.id}.json`,{cache:'no-cache'});
-if(!r.ok)throw new Error(r.status);
-const d=await r.json();
-content[c.id]=Array.isArray(d)?d.filter(x=>x&&typeof x==='object'&&x.baslik):[];
-}catch(e){content[c.id]=[];console.warn(`content/${c.id}.json okunamadı`,e)}
-};
+// İçerik dosyaları <script> ile yüklenir; böylece index.html'e çift tıklayınca (file://)
+// da çalışır. Her dosya şöyle başlar: Icerik("kitap", [ ... ]);
+window.Icerik=(id,list)=>{content[id]=Array.isArray(list)?list.filter(x=>x&&typeof x==='object'&&x.baslik):[]};
+const load=c=>new Promise(done=>{
+const s=document.createElement('script');
+s.src=`content/${c.id}.js?t=${Date.now()}`;
+s.onload=()=>{if(!content[c.id])content[c.id]=[];done()};
+s.onerror=()=>{content[c.id]=[];console.warn(`content/${c.id}.js okunamadı`);done()};
+document.head.appendChild(s);
+});
 
 renderGrid();
 show();
