@@ -21,14 +21,17 @@ hobiler:`<path d="M90 16c-44 0-72 26-72 52 0 24 22 40 44 34 14-4 10-18 24-18 16 
 favoriler:`<path d="M110 104C70 78 52 58 52 40a24 24 0 0 1 58-12 24 24 0 0 1 58 12c0 18-18 38-58 64z" fill="#EE6A4C"/><path d="M76 30a14 14 0 0 0-12 12" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
 <path d="M190 52l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#F5B83D"/><path d="M30 70l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFF6E8"/><circle cx="196" cy="20" r="6" fill="#FFF6E8"/>`
 };
+// Kategori yazıları (ad, alt başlık, giriş, plan) js/i18n.js içinde: 'cat.<id>'
+const t=(k,v)=>window.I18N.t(k,v);
 const cats=[
-{id:'matematik',name:'Matematik',sub:'Çalıştığım konular ve çözdüklerim',c:'#EE6A4C',intro:'Matematikte çalıştığım konular, çözdüğüm problemler ve rekorlarım burada.',plan:['Toplama & çıkarma','Çarpım tablosu','Kesirler','Saat okuma','Para hesabı','Zekâ bulmacaları'],works:false},
-{id:'ingilizce',name:'İngilizce',sub:'Öğrendiğim kelimeler ve cümleler',c:'#8FD3C7',intro:'İngilizcede öğrendiğim kelimeleri, kurduğum cümleleri ve okuduklarımı paylaşıyorum.',plan:['Günün kelimesi','Renkler & sayılar','Hayvanlar','Kısa hikâyeler','Şarkılar','Kelime kartları']},
-{id:'ispanyolca',name:'İspanyolca',sub:'Yeni öğrenmeye başladığım dil',c:'#F5B83D',intro:'İspanyolcada adım adım ilerliyorum. Öğrendiklerim burada.',plan:['Selamlaşma','Sayılar 1–20','Renkler','Aile','Yiyecekler','Kelime oyunu']},
-{id:'kitap',name:'Kitap & Yorum',sub:'Okuduğum kitaplar ve yorumlarım',c:'#7CC496',intro:'Okuduğum kitaplar, verdiğim puanlar ve onlar hakkında düşündüklerim.',plan:['Okuduğum kitaplar','Kitap yorumlarım','Yıldız puanlarım','Okuma listem','Favori karakterler'],worksTitle:''},
-{id:'hobiler',name:'Hobilerim',sub:'Yaptıklarım ve sevdiğim uğraşlar',c:'#F7A8B8',intro:'Yaptığım resimler, projelerim ve denediğim yeni şeyler.',plan:['Resim galerim','El işi projeleri','Müzik','Spor','Denemek istediklerim']},
-{id:'favoriler',name:'Favorilerim',sub:'En sevdiğim şeyler',c:'#B9A8F0',intro:'En sevdiğim yemekler, hayvanlar, filmler ve oyunlar.',plan:['Yemekler','Hayvanlar','Filmler','Oyunlar','Renkler']}
+{id:'matematik',c:'#EE6A4C',works:false},
+{id:'ingilizce',c:'#8FD3C7'},
+{id:'ispanyolca',c:'#F5B83D'},
+{id:'kitap',c:'#7CC496',worksTitle:''},
+{id:'hobiler',c:'#F7A8B8'},
+{id:'favoriler',c:'#B9A8F0'}
 ];
+const ct=c=>t('cat.'+c.id);
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const svg=(id,label)=>`<svg viewBox="0 0 220 120" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"'}>${art[id]}</svg>`;
@@ -40,26 +43,30 @@ const content={};
 const fmtDate=s=>{
 const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
 if(!m)return '';
-return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString(t('locale'),{day:'numeric',month:'long',year:'numeric'});
 };
 const stars=n=>{
 n=Math.max(0,Math.min(5,Math.round(+n||0)));
-return n?`<span class="stars" role="img" aria-label="5 üzerinden ${n} yıldız">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`:'';
+return n?`<span class="stars" role="img" aria-label="${t('app.stars',{n})}">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`:'';
 };
 // Görsel yolu sadece site içindeki dosyalar olabilir (content/...).
 const safeImg=p=>typeof p==='string'&&/^content\/[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(p)&&!p.includes('..')?p:'';
 
 // Dış bağlantı sadece https olabilir (ör. Goodreads sayfası)
 const safeLink=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
-const linkName=u=>/(^|\.)goodreads\.com$/.test(new URL(u).hostname)?'Goodreads\'te gör':'Bağlantıyı aç';
+const linkName=u=>/(^|\.)goodreads\.com$/.test(new URL(u).hostname)?t('app.goodreads'):t('app.link');
+
+// Bir alan tek yazı ya da dillere göre olabilir: "not": {"tr": "...", "en": "...", "es": "..."}
+// Seçili dil yoksa Türkçesi gösterilir.
+const pick=v=>v&&typeof v==='object'?(v[window.I18N.lang]??v.tr??Object.values(v)[0]):v;
 
 const card=it=>{
-const img=safeImg(it.gorsel),link=safeLink(it.link);
-return `<article class="item">${img?`<img src="${esc(img)}" alt="${esc(it.baslik)}" loading="lazy">`:''}
-<div class="item-body"><h3>${esc(it.baslik)}</h3>
+const img=safeImg(it.gorsel),link=safeLink(it.link),note=pick(it.not),title=pick(it.baslik);
+return `<article class="item">${img?`<img src="${esc(img)}" alt="${esc(title)}" loading="lazy">`:''}
+<div class="item-body"><h3>${esc(title)}</h3>
 ${it.yazar?`<p class="by">${esc(it.yazar)}</p>`:''}
 ${it.tarih||it.puan?`<div class="meta">${it.tarih?`<time datetime="${esc(it.tarih)}">${esc(fmtDate(it.tarih))}</time>`:''}${stars(it.puan)}</div>`:''}
-${it.not?`<p class="note">${esc(it.not)}</p>`:''}
+${note?`<p class="note">${esc(note)}</p>`:''}
 ${link?`<a class="ext" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${linkName(link)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:''}
 </div></article>`;
 };
@@ -67,29 +74,31 @@ ${link?`<a class="ext" href="${esc(link)}" target="_blank" rel="noopener norefer
 const renderGrid=()=>{
 grid.innerHTML=cats.map(c=>{
 const n=(content[c.id]||[]).length;
-return `<a class="tile" href="#${c.id}" style="--c:${c.c}">${svg(c.id)}<div><h2>${c.name}</h2><span>${c.sub}</span></div>${n?`<b class="count">${n} çalışma</b>`:''}</a>`;
+const x=ct(c);
+return `<a class="tile" href="#${c.id}" style="--c:${c.c}">${svg(c.id)}<div><h2>${x.name}</h2><span>${x.sub}</span></div>${n?`<b class="count">${t('app.count',{n})}</b>`:''}</a>`;
 }).join('');
 };
 
 // Oyunlar: her oyun kendi dosyasında (js/ritmik.js gibi), burada sadece kaydı var
+// Oyun adları ve açıklamaları js/i18n.js içinde: 'game.<id>'
 const games={
-'ritmik-sayma':{name:'Ritmik Sayma',cat:'matematik',desc:'2 ile 9 arasında bir sayı seç, serideki boşlukları 1 dakikada doldur.',mod:()=>window.RitmikSayma},
-'ritmik-bulmaca':{name:'Ritmik Bulmaca',cat:'matematik',desc:'Ritmik sayma sorularını çöz, cevapları sayılarla çengel bulmacaya yaz. Süre 3 dakika.',mod:()=>window.RitmikBulmaca},
-'islem-bulmacasi':{name:'İşlem Bulmacası',cat:'matematik',desc:'Toplama, çıkarma ve çarpma işlemleri kesişiyor. Boş kutuları doldur. Süre 3 dakika.',mod:()=>window.IslemBulmaca}
+'ritmik-sayma':{cat:'matematik',mod:()=>window.RitmikSayma},
+'ritmik-bulmaca':{cat:'matematik',mod:()=>window.RitmikBulmaca},
+'islem-bulmacasi':{cat:'matematik',mod:()=>window.IslemBulmaca}
 };
 let live=null;
-const gameCard=([id,g])=>`<a class="game" href="#${id}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#22304A"/><path d="M19 15l14 9-14 9z" fill="#FFF6E8"/></svg><span><b>${g.name}</b><small>${g.desc}</small></span></a>`;
+const gameCard=([id,g])=>{const x=t('game.'+id);return `<a class="game" href="#${id}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#22304A"/><path d="M19 15l14 9-14 9z" fill="#FFF6E8"/></svg><span><b>${x.name}</b><small>${x.desc}</small></span></a>`};
 
 const showGame=(id,g)=>{
-const c=cats.find(x=>x.id===g.cat);
-document.title=g.name+' · Defne\'nin Öğrenme Merkezi';
+const c=cats.find(x=>x.id===g.cat),name=t('game.'+id).name;
+document.title=name+' · '+t('app.title');
 sec.style.setProperty('--c',c.c);
-sec.innerHTML=`<a class="back" href="#${c.id}">${arrow}${c.name}</a>
-<div class="game-head"><h1>${g.name}</h1></div>
+sec.innerHTML=`<a class="back" href="#${c.id}">${arrow}${ct(c).name}</a>
+<div class="game-head"><h1>${name}</h1></div>
 <div id="game-root"></div>`;
 const m=g.mod();
 if(m){live=m;m.mount(document.getElementById('game-root'))}
-else document.getElementById('game-root').innerHTML='<div class="box empty"><h3>Oyun yüklenemedi</h3></div>';
+else document.getElementById('game-root').innerHTML=`<div class="box empty"><h3>${t('app.gameFail')}</h3></div>`;
 };
 
 const show=()=>{
@@ -97,18 +106,19 @@ if(live){live.unmount();live=null}
 const id=location.hash.slice(1),c=cats.find(x=>x.id===id),g=games[id];
 document.body.classList.toggle('in-sec',!!(c||g));
 if(g)return showGame(id,g);
-if(!c){document.title='Defne\'nin Öğrenme Merkezi';return}
-document.title=c.name+' · Defne\'nin Öğrenme Merkezi';
+if(!c){document.title=t('app.title');return}
+const x=ct(c);
+document.title=x.name+' · '+t('app.title');
 sec.style.setProperty('--c',c.c);
 const items=(content[c.id]||[]).slice().sort((a,b)=>String(b.tarih||'').localeCompare(String(a.tarih||'')));
 const myGames=Object.entries(games).filter(([,g])=>g.cat===c.id);
 const list=items.length
 ?`<div class="items">${items.map(card).join('')}</div>`
-:`<div class="box empty"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#book"/></svg><h3>Henüz içerik yok</h3><p>Defne bu bölümü hazırlıyor. İlk çalışmasını eklediğinde burada görünecek.</p></div>`;
-sec.innerHTML=`<a class="back" href="#">${arrow}Ana sayfa</a>
-<div class="band"><div><h1>${c.name}</h1><p>${c.intro}</p></div>${svg(c.id,c.name)}</div>
-<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">Oyunlarım</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}${c.works===false?'':`${(c.worksTitle??'Çalışmalarım')?`<h2 class="sub-h">${c.worksTitle??'Çalışmalarım'}</h2>`:''}${list}`}</div>
-<div class="box"><h3>Bu bölümde neler olacak</h3><ul class="chips">${c.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
+:`<div class="box empty"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#book"/></svg><h3>${t('app.empty')}</h3><p>${t('app.emptyP')}</p></div>`;
+sec.innerHTML=`<a class="back" href="#">${arrow}${t('app.back')}</a>
+<div class="band"><div><h1>${x.name}</h1><p>${x.intro}</p></div>${svg(c.id,x.name)}</div>
+<div class="plan"><div class="work">${myGames.length?`<h2 class="sub-h">${t('app.games')}</h2><div class="games">${myGames.map(gameCard).join('')}</div>`:''}${c.works===false?'':`${(c.worksTitle??t('app.works'))?`<h2 class="sub-h">${c.worksTitle??t('app.works')}</h2>`:''}${list}`}</div>
+<div class="box"><h3>${t('app.plan')}</h3><ul class="chips">${x.plan.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
 };
 
 // İçerik dosyaları <script> ile yüklenir; böylece index.html'e çift tıklayınca (file://)
@@ -122,6 +132,10 @@ s.onerror=()=>{content[c.id]=[];console.warn(`content/${c.id}.js okunamadı`);do
 document.head.appendChild(s);
 });
 
+// Dil değişince: sabit yazılar I18N'de, burada ana sayfa ve açık sayfa yeniden çizilir
+// (açık bir oyun baştan başlar)
+window.I18N.apply();
+window.I18N.on(()=>{renderGrid();show()});
 renderGrid();
 show();
 window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});

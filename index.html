@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -35,11 +35,18 @@
 
 <header>
 <div class="wrap">
-<a class="logo" href="#" aria-label="Defne Acar Learning Center, ana sayfa">
+<a class="logo" href="#" aria-label="Defne Acar Learning Center, ana sayfa" data-i18n-aria="app.home">
 <svg aria-hidden="true"><use href="#book"/></svg>
 <span><b>Defne Acar</b><small lang="en">Learning Center</small></span>
 </a>
+<div class="hright">
 <div class="owner"><i aria-hidden="true">D</i><span lang="en">by Defne Acar</span></div>
+<div class="langs" role="group" aria-label="Dil" data-i18n-aria="lang.label">
+<button type="button" data-lang="tr" lang="tr" aria-pressed="true" title="Türkçe">TR</button>
+<button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+<button type="button" data-lang="es" lang="es" aria-pressed="false" title="Español">ES</button>
+</div>
+</div>
 </div>
 </header>
 
@@ -47,23 +54,24 @@
 <section class="home">
 <div class="hello">
 <div>
-<h1>Defne'nin Öğrenme Merkezi</h1>
-<p>Merhaba, ben Defne! Burada öğrendiklerimi, çalıştığım konuları ve sevdiğim şeyleri paylaşıyorum. Hoş geldin!</p>
+<h1 data-i18n="app.title">Defne'nin Öğrenme Merkezi</h1>
+<p data-i18n="app.hello">Merhaba, ben Defne! Burada öğrendiklerimi, çalıştığım konuları ve sevdiğim şeyleri paylaşıyorum. Hoş geldin!</p>
 </div>
 </div>
-<nav class="grid" id="grid" aria-label="Kategoriler"></nav>
+<nav class="grid" id="grid" aria-label="Kategoriler" data-i18n-aria="app.cats"></nav>
 </section>
 
 <section class="sec" id="sec" aria-live="polite"></section>
 </main>
 
 <footer>
-<div class="wrap"><span>© 2026 - Defne Acar Learning Center</span><span>Bu içeriklerde Defne'nin hayal gücü çalıştı</span></div>
+<div class="wrap"><span>© 2026 - Defne Acar Learning Center</span><span data-i18n="app.footer">Bu içeriklerde Defne'nin hayal gücü çalıştı</span></div>
 </footer>
 
-<script src="js/ritmik.js?v=16"></script>
-<script src="js/ritmik-bulmaca.js?v=16"></script>
-<script src="js/islem-bulmaca.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/i18n.js?v=17"></script>
+<script src="js/ritmik.js?v=17"></script>
+<script src="js/ritmik-bulmaca.js?v=17"></script>
+<script src="js/islem-bulmaca.js?v=17"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

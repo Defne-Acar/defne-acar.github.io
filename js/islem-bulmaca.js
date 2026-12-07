@@ -4,6 +4,8 @@
 // 4 seçenekten doğrusunu seçince dolar. Her bulmaca adım adım çözülebilir olacak şekilde
 // üretilir. +, −, × (çarpım tablosu 10×10'a kadar), sayılar 1–100. Süre 3 dakika.
 window.IslemBulmaca=(()=>{
+// Yazılar js/i18n.js içinde ('g.*' ortak, 'ib.*' bu oyun)
+const t=(k,v)=>window.I18N.t(k,v);
 const TIME=180,EQS=5,MINEQ=4,MAX=9,KEY='islem-bulmaca-rekor';
 const SYM={'+':'+','-':'−','x':'×'};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -145,10 +147,10 @@ return null;
 const intro=()=>{
 stop();
 el.innerHTML=`<div class="rs-card">
-<h2 class="rs-h">İşlemlerle çapraz bulmaca</h2>
-<p class="rs-p">İşlemler soldan sağa ve yukarıdan aşağı gider, kesiştikleri yerde aynı sayıyı paylaşır. Bir "?" kutusuna dokun, 4 seçenekten doğrusunu seç. Süren 3 dakika!</p>
-<div class="rb-ex"><b>Örnek:</b> 3 + ? = 13 × 2 = ?<br>3 + <b>10</b> = 13, sonra 13 × 2 = <b>26</b></div>
-<div class="rs-actions"><button type="button" class="rs-go" id="ib-start">Başla</button>${best()?`<span class="rb-best">Rekorum: ${best()} kutu</span>`:''}</div>
+<h2 class="rs-h">${t('ib.title')}</h2>
+<p class="rs-p">${t('ib.intro')}</p>
+<div class="rb-ex"><b>${t('g.example')}</b> 3 + ? = 13 × 2 = ?<br>3 + <b>10</b> = 13, ${t('ib.then')} 13 × 2 = <b>26</b></div>
+<div class="rs-actions"><button type="button" class="rs-go" id="ib-start">${t('g.start')}</button>${best()?`<span class="rb-best">${t('ib.best',{n:best()})}</span>`:''}</div>
 </div>`;
 };
 
@@ -156,14 +158,14 @@ const cellHtml=(r,c)=>{
 const k=K(r+P.r0,c+P.c0),g=P.cells.get(k);
 if(!g)return '<span class="rb-x"></span>';
 if(g.t==='o')return `<span class="ib-cell op" aria-hidden="true">${g.v==='='?'=':SYM[g.v]}</span>`;
-if(P.qs.has(k))return `<button type="button" class="ib-cell num hid" data-k="${k}" aria-label="Boş kutu">?</button>`;
+if(P.qs.has(k))return `<button type="button" class="ib-cell num hid" data-k="${k}" aria-label="${t('ib.empty')}">?</button>`;
 return `<span class="ib-cell num">${g.v}</span>`;
 };
 
 const newPuzzle=()=>{
 P=build();
 const box=el.querySelector('#ib-board');
-if(!P){box.innerHTML='<p>Bulmaca oluşturulamadı, tekrar dene.</p>';return}
+if(!P){box.innerHTML=`<p>${t('g.genFail')}</p>`;return}
 const cells=[];for(let r=0;r<P.rows;r++)for(let c=0;c<P.cols;c++)cells.push(cellHtml(r,c));
 box.innerHTML=`<div class="ib-grid" id="ib-grid" style="--cols:${P.cols};--rows:${P.rows}">${cells.join('')}</div>`;
 el.querySelector('#ib-puz').textContent=done+1;
@@ -176,16 +178,16 @@ score=0;done=0;mistakes=0;
 endAt=Date.now()+TIME*1000;
 el.innerHTML=`<div class="rs-card">
 <div class="rs-top">
-<span class="rs-chip">Bulmaca <b id="ib-puz">1</b></span>
-<span class="rs-score">Puan <b id="rs-score">0</b></span>
+<span class="rs-chip">${t('g.puzzle')} <b id="ib-puz">1</b></span>
+<span class="rs-score">${t('g.score')} <b id="rs-score">0</b></span>
 <span class="rs-time" id="rs-time">3:00</span>
 </div>
 <div class="rs-bar"><i id="rs-bar"></i></div>
 <div class="ib-main">
 <div class="ib-gridbox" id="ib-board"></div>
-<div class="ib-side"><div class="rb-opts" id="ib-opts" aria-label="Cevap seçenekleri"></div><p class="rs-hint" id="rs-hint">Doğru cevabı seç.</p></div>
+<div class="ib-side"><div class="rb-opts" id="ib-opts" aria-label="${t('g.options')}"></div><p class="rs-hint" id="rs-hint">${t('g.pickRight')}</p></div>
 </div>
-<div class="rs-actions"><button type="button" class="rs-ghost" id="ib-skip">Bu bulmacayı geç</button><button type="button" class="rs-ghost" id="ib-quit">Bitir</button></div>
+<div class="rs-actions"><button type="button" class="rs-ghost" id="ib-skip">${t('g.skipPuzzle')}</button><button type="button" class="rs-ghost" id="ib-quit">${t('g.quit')}</button></div>
 </div>`;
 newPuzzle();
 el.querySelector('.rs-card').scrollIntoView({block:'start'});
@@ -206,11 +208,11 @@ const finish=()=>{
 stop();
 const rec=saveBest(score);
 el.innerHTML=`<div class="rs-card rs-end">
-<h2 class="rs-h">Süre doldu!</h2>
-<p class="rs-big">${score}<small>kutu doldurdum</small></p>
-${rec?'<p class="rs-rec">Yeni rekor!</p>':''}
-<ul class="rs-stats"><li><b>${done}</b> bulmaca tamamlandı</li><li><b>${mistakes}</b> hatalı deneme</li><li><b>${best()}</b> rekorum</li></ul>
-<div class="rs-actions"><button type="button" class="rs-go" id="ib-again">Tekrar oyna</button></div>
+<h2 class="rs-h">${t('g.timeUp')}</h2>
+<p class="rs-big">${score}<small>${t('ib.boxes')}</small></p>
+${rec?`<p class="rs-rec">${t('g.newRecord')}</p>`:''}
+<ul class="rs-stats"><li><b>${done}</b> ${t('g.puzzlesDone')}</li><li><b>${mistakes}</b> ${t('g.mistakes')}</li><li><b>${best()}</b> ${t('g.myRecord')}</li></ul>
+<div class="rs-actions"><button type="button" class="rs-go" id="ib-again">${t('g.again')}</button></div>
 </div>`;
 el.querySelector('#ib-again').focus();
 };
@@ -229,7 +231,7 @@ node.classList.toggle('inq',eqKeys.has(k));
 node.classList.toggle('cur',k===cur);
 });
 const q=P.qs.get(cur);
-el.querySelector('#ib-opts').innerHTML=q.solved?`<p class="rb-solved">Doğru: ${q.v}</p>`
+el.querySelector('#ib-opts').innerHTML=q.solved?`<p class="rb-solved">${t('ib.right',{v:q.v})}</p>`
 :q.opts.map(v=>`<button type="button" class="rb-opt${q.tried.has(v)?' no':''}" data-opt="${v}" ${q.tried.has(v)?'disabled':''}>${v}</button>`).join('');
 };
 const select=k=>{cur=k;paint()};
@@ -241,12 +243,12 @@ select(open.find(readyEq)||open[0]);
 
 const hintFor=k=>{
 const e=readyEq(k);
-if(!e)return 'Önce kesişen işlemdeki "?" kutusunu bul.';
+if(!e)return t('ib.firstOther');
 const p=e.keys.indexOf(k),{a,op,b,c}=e,o=p===0?b:a;
-if(p===4)return `${a} ${SYM[op]} ${b} kaç eder?`;
-if(op==='+')return `${c} − ${o} kaç eder?`;
-if(op==='-')return p===0?`${c} + ${b} kaç eder?`:`${a} − ${c} kaç eder?`;
-return `${o} kere kaç ${c} eder?`;
+if(p===4)return t('ib.howMuch',{x:`${a} ${SYM[op]} ${b}`});
+if(op==='+')return t('ib.howMuch',{x:`${c} − ${o}`});
+if(op==='-')return t('ib.howMuch',{x:p===0?`${c} + ${b}`:`${a} − ${c}`});
+return t('ib.times',{o,c});
 };
 
 const choose=(v,btn)=>{
@@ -255,19 +257,19 @@ if(!q||q.solved||busy)return;
 if(v===q.v){
 q.solved=true;score++;
 const b=el.querySelector(`.ib-cell[data-k="${cur}"]`);
-b.textContent=v;b.classList.remove('hid');b.classList.add('ok','pop');b.setAttribute('aria-label',`Doğru: ${v}`);
+b.textContent=v;b.classList.remove('hid');b.classList.add('ok','pop');b.setAttribute('aria-label',t('ib.right',{v}));
 el.querySelector('#rs-score').textContent=score;
-el.querySelector('#rs-hint').textContent='Doğru!';
+el.querySelector('#rs-hint').textContent=t('g.correct');
 paint();
 if([...P.qs.values()].every(x=>x.solved)){
 busy=true;done++;
-el.querySelector('#rs-hint').textContent='Bulmaca tamam! Yenisi geliyor…';
+el.querySelector('#rs-hint').textContent=t('g.puzzleDone');
 el.querySelector('#ib-grid').classList.add('win');
 setTimeout(()=>{if(tick)newPuzzle()},900);
 }else{const now=P;setTimeout(()=>{if(tick&&P===now)selectNext()},600)}
 }else{
 mistakes++;q.tried.add(v);
-el.querySelector('#rs-hint').textContent=`${v} değil. ${hintFor(cur)}`;
+el.querySelector('#rs-hint').textContent=`${t('g.not',{v})} ${hintFor(cur)}`;
 if(btn){btn.classList.add('no','shake');btn.disabled=true}
 }
 };
@@ -280,7 +282,7 @@ if(b.id==='ib-skip')return newPuzzle();
 if(b.dataset.opt)return choose(+b.dataset.opt,b);
 if(b.dataset.k&&P&&P.qs.has(b.dataset.k)){
 select(b.dataset.k);
-el.querySelector('#rs-hint').textContent=readyEq(b.dataset.k)?'Doğru cevabı seç.':'Önce kesişen işlemdeki "?" kutusunu bul.';
+el.querySelector('#rs-hint').textContent=readyEq(b.dataset.k)?t('g.pickRight'):t('ib.firstOther');
 }
 };
 

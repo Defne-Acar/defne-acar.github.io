@@ -269,3 +269,14 @@ header{padding:6px 0}
 .rs-key{height:min(50px,calc((var(--vh) - 140px)/4 - 8px));min-height:40px;font-size:22px}
 .rs-left .rs-hint{margin-top:8px}
 }
+
+/* dil seçimi (sağ üst, "by Defne Acar" yanında) */
+.hright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.langs{display:flex;padding:4px;gap:2px;border-radius:999px;background:var(--soft)}
+.langs button{min-width:44px;min-height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:600 15px Fredoka,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.langs button[aria-pressed="true"]{background:#22304A;color:#FFF6E8}
+:root[data-theme=dark] .langs button[aria-pressed="true"]{background:#FFF6E8;color:#22304A}
+.langs button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:600px){.hright{gap:6px}.langs button{min-width:40px;padding:0 6px;font-size:14px}}
+@media(orientation:landscape) and (max-height:560px){.langs button{min-height:34px}}
+@media(max-width:420px){.owner{display:none}.logo svg{width:44px;height:44px}.logo b{font-size:21px}.logo small{font-size:11px;letter-spacing:.08em}}

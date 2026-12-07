@@ -6,10 +6,8 @@ window.RitmikSayma=(()=>{
 const LEN=10,BLANKS=4,TIME=60,KEY='ritmik-sayma-rekor';
 let el=null,step=null,tick=null,endAt=0,score=0,series=0,mistakes=0,seq=null;
 
-// Türkçe ekler: 2'şer, 3'er, 6'şar, 9'ar… / 2'lerde, 6'larda…
-const ER={2:"'şer",3:"'er",4:"'er",5:"'er",6:"'şar",7:"'şer",8:"'er",9:"'ar"};
-const DE={2:"'lerde",3:"'lerde",4:"'lerde",5:"'lerde",6:"'larda",7:"'lerde",8:"'lerde",9:"'larda"};
-const er=n=>n+ER[n],de=n=>n+DE[n];
+// Yazılar js/i18n.js içinde ('g.*' ortak, 'rs.*' bu oyun)
+const t=(k,v)=>window.I18N.t(k,v);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const best=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const saveBest=(s,v)=>{
@@ -33,11 +31,11 @@ const pick=()=>{
 stop();
 const b=best();
 el.innerHTML=`<div class="rs-card">
-<h2 class="rs-h">Kaçar kaçar sayalım?</h2>
-<p class="rs-p">Bir sayıya dokun, oyun hemen başlar. O sayının 10 katına kadar ritmik say. 6 seçersen 6, 12, 18 … 60. Boş kutulara doğru sayıyı tuşlarla yaz. Süren 1 dakika!</p>
-<div class="rs-steps" aria-label="Sayma adımı">
-${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="rs-step${n===step?' on':''}" data-step="${n}" aria-label="${er(n)} say, ${b[n]?`rekor ${b[n]}`:'rekor yok'}">
-<b>${n}</b><small>${b[n]?`Rekor ${b[n]}`:'Rekor yok'}</small></button>`).join('')}
+<h2 class="rs-h">${t('rs.title')}</h2>
+<p class="rs-p">${t('rs.intro')}</p>
+<div class="rs-steps" aria-label="${t('rs.steps')}">
+${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="rs-step${n===step?' on':''}" data-step="${n}" aria-label="${t('rs.stepLabel',{n,rec:b[n]})}">
+<b>${n}</b><small>${b[n]?t('rs.rec',{r:b[n]}):t('rs.noRec')}</small></button>`).join('')}
 </div>
 </div>`;
 };
@@ -46,25 +44,25 @@ ${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="rs-step${n===step?' on'
 // Bilgisayarda klavyeden rakam ve Backspace de çalışır.
 let vals={},cur=null;
 const rowHtml=()=>seq.nums.map((n,i)=>seq.blank.has(i)
-?`<button type="button" class="rs-cell rs-in" data-i="${i}" aria-label="${i+1}. sayı, boş"></button>`
+?`<button type="button" class="rs-cell rs-in" data-i="${i}" aria-label="${t('rs.cell',{i:i+1})}"></button>`
 :`<span class="rs-cell">${n}</span>`).join('');
-const padHtml=()=>`<div class="rs-pad" aria-label="Sayı tuşları">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="rs-key" data-d="${d}">${d}</button>`).join('')}<button type="button" class="rs-key rs-del" data-del="1" aria-label="Sil">Sil</button><button type="button" class="rs-key rs-zero" data-d="0">0</button></div>`;
+const padHtml=()=>`<div class="rs-pad" aria-label="${t('rs.keys')}">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="rs-key" data-d="${d}">${d}</button>`).join('')}<button type="button" class="rs-key rs-del" data-del="1">${t('rs.del')}</button><button type="button" class="rs-key rs-zero" data-d="0">0</button></div>`;
 
 const play=()=>{
 score=0;series=0;mistakes=0;newSeq();vals={};cur=null;
 endAt=Date.now()+TIME*1000;
 el.innerHTML=`<div class="rs-card">
 <div class="rs-top">
-<span class="rs-chip">${er(step)} sayıyoruz</span>
-<span class="rs-score">Puan <b id="rs-score">0</b></span>
+<span class="rs-chip">${t('rs.chip',{n:step})}</span>
+<span class="rs-score">${t('g.score')} <b id="rs-score">0</b></span>
 <span class="rs-time" id="rs-time">1:00</span>
 </div>
 <div class="rs-bar"><i id="rs-bar"></i></div>
 <div class="rs-play">
-<div class="rs-left"><div class="rs-row" id="rs-row">${rowHtml()}</div><p class="rs-hint" id="rs-hint">Sarı kutuya sayıyı yaz.</p></div>
+<div class="rs-left"><div class="rs-row" id="rs-row">${rowHtml()}</div><p class="rs-hint" id="rs-hint">${t('rs.hint')}</p></div>
 ${padHtml()}
 </div>
-<div class="rs-actions"><button type="button" class="rs-ghost" id="rs-skip">Bu seriyi geç</button><button type="button" class="rs-ghost" id="rs-quit">Bitir</button></div>
+<div class="rs-actions"><button type="button" class="rs-ghost" id="rs-skip">${t('rs.skip')}</button><button type="button" class="rs-ghost" id="rs-quit">${t('g.quit')}</button></div>
 </div>`;
 selectNext();
 el.querySelector('.rs-card').scrollIntoView({block:'start'});
@@ -96,7 +94,7 @@ select(open.find(i=>i>(cur??-1)&&!vals[i])??open.find(i=>!vals[i])??open[0]);
 const paintCell=i=>{
 const b=cellEl(i),v=vals[i]||'';
 b.textContent=v;
-b.setAttribute('aria-label',`${i+1}. sayı, ${v||'boş'}`);
+b.setAttribute('aria-label',t('rs.cell',{i:i+1,v}));
 };
 
 const nextSeq=()=>{
@@ -131,13 +129,13 @@ if(+v===ans){
 seq.done.add(i);b.classList.remove('cur');b.classList.add('ok');b.disabled=true;
 score++;el.querySelector('#rs-score').textContent=score;
 if(seq.done.size===seq.blank.size){
-series++;hint.textContent='Harika! Yeni seri geliyor…';cur=null;
+series++;hint.textContent=t('rs.newSeries');cur=null;
 el.querySelector('#rs-row').classList.add('win');
-setTimeout(()=>{if(tick){nextSeq();hint.textContent='Sarı kutuya sayıyı yaz.'}},450);
-}else{hint.textContent='Doğru!';selectNext()}
+setTimeout(()=>{if(tick){nextSeq();hint.textContent=t('rs.hint')}},450);
+}else{hint.textContent=t('g.correct');selectNext()}
 }else{
 mistakes++;b.classList.add('bad');
-hint.textContent=`Tekrar dene: ${er(step)} ${er(step)} artıyor.`;
+hint.textContent=t('rs.retry',{n:step});
 }
 };
 
@@ -145,11 +143,11 @@ const finish=()=>{
 stop();
 const rec=saveBest(step,score);
 el.innerHTML=`<div class="rs-card rs-end">
-<h2 class="rs-h">${score?'Süre doldu!':'Süre doldu'}</h2>
-<p class="rs-big">${score}<small>puan</small></p>
-${rec?'<p class="rs-rec">Yeni rekor!</p>':''}
-<ul class="rs-stats"><li><b>${series}</b> seri tamamlandı</li><li><b>${mistakes}</b> hatalı deneme</li><li><b>${best()[step]||0}</b> ${de(step)} rekorum</li></ul>
-<div class="rs-actions"><button type="button" class="rs-go" id="rs-again">Tekrar oyna</button><button type="button" class="rs-ghost" id="rs-pick">Başka sayı seç</button></div>
+<h2 class="rs-h">${t('g.timeUp')}</h2>
+<p class="rs-big">${score}<small>${t('rs.points')}</small></p>
+${rec?`<p class="rs-rec">${t('g.newRecord')}</p>`:''}
+<ul class="rs-stats"><li><b>${series}</b> ${t('rs.series')}</li><li><b>${mistakes}</b> ${t('g.mistakes')}</li><li><b>${best()[step]||0}</b> ${t('rs.recordFor',{n:step})}</li></ul>
+<div class="rs-actions"><button type="button" class="rs-go" id="rs-again">${t('g.again')}</button><button type="button" class="rs-ghost" id="rs-pick">${t('rs.other')}</button></div>
 </div>`;
 el.querySelector('#rs-again').focus();
 };
