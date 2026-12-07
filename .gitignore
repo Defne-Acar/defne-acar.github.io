@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editörler
+.vscode/
+.idea/
+*.swp
+*~
+
+# Yerel denemeler
+*.log
+.env
+.env.*
+node_modules/
+tmp/
