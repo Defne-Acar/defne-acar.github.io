@@ -131,14 +131,17 @@ P=build();
 const g=el.querySelector('#rb-board');
 if(!P){g.innerHTML='<p>Bulmaca oluşturulamadı, tekrar dene.</p>';return}
 const grid=[];for(let r=0;r<P.rows;r++)for(let c=0;c<P.cols;c++)grid.push(cellHtml(r,c));
-g.innerHTML=`<div class="rb-left">
+// Dikeyde: soru, seçenekler, ipucu, bulmaca, ipuçları alt alta.
+// Yatayda: bulmaca solda, geri kalanı sağda (css/style.css).
+g.innerHTML=`<div class="rb-gridbox"><div class="rb-grid" id="rb-grid" style="--cols:${P.cols};--rows:${P.rows}">${grid.join('')}</div></div>
+<div class="rb-side">
 <p class="rb-q" id="rb-q" aria-live="polite"></p>
 <div class="rb-opts" id="rb-opts" aria-label="Cevap seçenekleri"></div>
-<div class="rb-grid" id="rb-grid" style="--cols:${P.cols};--rows:${P.rows}">${grid.join('')}</div>
-</div>
+<p class="rs-hint" id="rs-hint">Doğru cevabı seç.</p>
 <div class="rb-clues">
 ${P.words.some(w=>w.d===0)?`<h3>Soldan sağa</h3><ol>${clueList(0)}</ol>`:''}
 ${P.words.some(w=>w.d===1)?`<h3>Yukarıdan aşağı</h3><ol>${clueList(1)}</ol>`:''}
+</div>
 </div>`;
 el.querySelector('#rb-puz').textContent=done+1;
 busy=false;
@@ -157,10 +160,10 @@ el.innerHTML=`<div class="rs-card">
 </div>
 <div class="rs-bar"><i id="rs-bar"></i></div>
 <div class="rb-main" id="rb-board"></div>
-<p class="rs-hint" id="rs-hint">Doğru cevabı seç.</p>
 <div class="rs-actions"><button type="button" class="rs-ghost" id="rb-skip">Bu bulmacayı geç</button><button type="button" class="rs-ghost" id="rb-quit">Bitir</button></div>
 </div>`;
 newPuzzle();
+el.querySelector('.rs-card').scrollIntoView({block:'start'});
 tick=setInterval(update,200);update();
 };
 

@@ -34,7 +34,7 @@ stop();
 const b=best();
 el.innerHTML=`<div class="rs-card">
 <h2 class="rs-h">Kaçar kaçar sayalım?</h2>
-<p class="rs-p">Bir sayıya dokun, oyun hemen başlar. O sayının 10 katına kadar ritmik say. 6 seçersen 6, 12, 18 … 60. Boş kalan yerlere doğru sayıyı yaz. Süren 1 dakika!</p>
+<p class="rs-p">Bir sayıya dokun, oyun hemen başlar. O sayının 10 katına kadar ritmik say. 6 seçersen 6, 12, 18 … 60. Boş kutulara doğru sayıyı tuşlarla yaz. Süren 1 dakika!</p>
 <div class="rs-steps" aria-label="Sayma adımı">
 ${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="rs-step${n===step?' on':''}" data-step="${n}" aria-label="${er(n)} say, ${b[n]?`rekor ${b[n]}`:'rekor yok'}">
 <b>${n}</b><small>${b[n]?`Rekor ${b[n]}`:'Rekor yok'}</small></button>`).join('')}
@@ -42,12 +42,16 @@ ${[2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="rs-step${n===step?' on'
 </div>`;
 };
 
+// Boşluklar düğme; sayılar ekrandaki tuş takımıyla girilir (telefon/tablet klavyesi hiç açılmaz).
+// Bilgisayarda klavyeden rakam ve Backspace de çalışır.
+let vals={},cur=null;
 const rowHtml=()=>seq.nums.map((n,i)=>seq.blank.has(i)
-?`<input class="rs-cell rs-in" id="rs-i${i}" data-i="${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="${i+1}. sayı">`
+?`<button type="button" class="rs-cell rs-in" data-i="${i}" aria-label="${i+1}. sayı, boş"></button>`
 :`<span class="rs-cell">${n}</span>`).join('');
+const padHtml=()=>`<div class="rs-pad" aria-label="Sayı tuşları">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="rs-key" data-d="${d}">${d}</button>`).join('')}<button type="button" class="rs-key rs-del" data-del="1" aria-label="Sil">Sil</button><button type="button" class="rs-key rs-zero" data-d="0">0</button></div>`;
 
 const play=()=>{
-score=0;series=0;mistakes=0;newSeq();
+score=0;series=0;mistakes=0;newSeq();vals={};cur=null;
 endAt=Date.now()+TIME*1000;
 el.innerHTML=`<div class="rs-card">
 <div class="rs-top">
@@ -56,11 +60,14 @@ el.innerHTML=`<div class="rs-card">
 <span class="rs-time" id="rs-time">1:00</span>
 </div>
 <div class="rs-bar"><i id="rs-bar"></i></div>
-<div class="rs-row" id="rs-row">${rowHtml()}</div>
-<p class="rs-hint" id="rs-hint">Boşluklara sayıları yaz.</p>
+<div class="rs-play">
+<div class="rs-left"><div class="rs-row" id="rs-row">${rowHtml()}</div><p class="rs-hint" id="rs-hint">Sarı kutuya sayıyı yaz.</p></div>
+${padHtml()}
+</div>
 <div class="rs-actions"><button type="button" class="rs-ghost" id="rs-skip">Bu seriyi geç</button><button type="button" class="rs-ghost" id="rs-quit">Bitir</button></div>
 </div>`;
-focusNext();
+selectNext();
+el.querySelector('.rs-card').scrollIntoView({block:'start'});
 tick=setInterval(update,200);
 update();
 };
@@ -76,38 +83,61 @@ bar.classList.toggle('low',s<=10);
 if(ms<=0)finish();
 };
 
-const focusNext=()=>{
-const next=[...el.querySelectorAll('.rs-in')].find(x=>!x.readOnly&&!x.value)||[...el.querySelectorAll('.rs-in')].find(x=>!x.readOnly);
-if(next)next.focus({preventScroll:true});
+const cellEl=i=>el.querySelector(`.rs-in[data-i="${i}"]`);
+const select=i=>{
+cur=i;
+el.querySelectorAll('.rs-in').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i));
+};
+const selectNext=()=>{
+const open=[...seq.blank].filter(i=>!seq.done.has(i)).sort((a,b)=>a-b);
+if(!open.length)return;
+select(open.find(i=>i>(cur??-1)&&!vals[i])??open.find(i=>!vals[i])??open[0]);
+};
+const paintCell=i=>{
+const b=cellEl(i),v=vals[i]||'';
+b.textContent=v;
+b.setAttribute('aria-label',`${i+1}. sayı, ${v||'boş'}`);
 };
 
 const nextSeq=()=>{
-newSeq();
+newSeq();vals={};cur=null;
 const row=el.querySelector('#rs-row');
 if(!row)return;
 row.classList.remove('win');
 row.innerHTML=rowHtml();
-focusNext();
+selectNext();
 };
 
-const check=inp=>{
-const i=+inp.dataset.i,ans=seq.nums[i];
-inp.value=inp.value.replace(/\D/g,'');
-inp.classList.remove('bad');
-if(inp.value.length<String(ans).length)return;
+const typeDigit=d=>{
+if(cur===null||seq.done.has(cur))return;
+const b=cellEl(cur);
+let v=b.classList.contains('bad')?'':(vals[cur]||'');
+b.classList.remove('bad');
+if(v.length>=3||(v===''&&d===0))return;
+vals[cur]=v+d;paintCell(cur);check(cur);
+};
+const erase=()=>{
+if(cur===null||seq.done.has(cur))return;
+const b=cellEl(cur);
+vals[cur]=b.classList.contains('bad')?'':(vals[cur]||'').slice(0,-1);
+b.classList.remove('bad');paintCell(cur);
+};
+
+const check=i=>{
+const ans=seq.nums[i],v=vals[i]||'',b=cellEl(i);
+if(v.length<String(ans).length)return;
 const hint=el.querySelector('#rs-hint');
-if(+inp.value===ans){
-inp.readOnly=true;inp.classList.add('ok');seq.done.add(i);
+if(+v===ans){
+seq.done.add(i);b.classList.remove('cur');b.classList.add('ok');b.disabled=true;
 score++;el.querySelector('#rs-score').textContent=score;
 if(seq.done.size===seq.blank.size){
-series++;hint.textContent='Harika! Yeni seri geliyor…';
+series++;hint.textContent='Harika! Yeni seri geliyor…';cur=null;
 el.querySelector('#rs-row').classList.add('win');
-setTimeout(()=>{if(tick)nextSeq();if(tick)hint.textContent='Boşluklara sayıları yaz.'},450);
-}else{hint.textContent='Doğru!';focusNext()}
+setTimeout(()=>{if(tick){nextSeq();hint.textContent='Sarı kutuya sayıyı yaz.'}},450);
+}else{hint.textContent='Doğru!';selectNext()}
 }else{
-mistakes++;inp.classList.add('bad');
+mistakes++;b.classList.add('bad');
 hint.textContent=`Tekrar dene: ${er(step)} ${er(step)} artıyor.`;
-inp.select();
 }
 };
 
@@ -131,19 +161,26 @@ else if(b.id==='rs-again')play();
 else if(b.id==='rs-pick')pick();
 else if(b.id==='rs-skip'){nextSeq()}
 else if(b.id==='rs-quit')finish();
+else if(b.dataset.d!==undefined)typeDigit(+b.dataset.d);
+else if(b.dataset.del)erase();
+else if(b.dataset.i!==undefined&&!seq.done.has(+b.dataset.i))select(+b.dataset.i);
 };
-const onInput=e=>{if(e.target.classList.contains('rs-in'))check(e.target)};
+const onKey=e=>{
+if(!tick||e.ctrlKey||e.metaKey||e.altKey)return;
+if(/^[0-9]$/.test(e.key)){e.preventDefault();typeDigit(+e.key)}
+else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();erase()}
+};
 
 return{
 mount(node){
 el=node;step=null;
 el.addEventListener('click',onClick);
-el.addEventListener('input',onInput);
+document.addEventListener('keydown',onKey);
 pick();
 },
 unmount(){
 stop();
-if(el){el.removeEventListener('click',onClick);el.removeEventListener('input',onInput)}
+if(el){el.removeEventListener('click',onClick);document.removeEventListener('keydown',onKey)}
 el=null;
 }
 };

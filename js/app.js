@@ -67,7 +67,8 @@ return `<a class="tile" href="#${c.id}" style="--c:${c.c}">${svg(c.id)}<div><h2>
 // Oyunlar: her oyun kendi dosyasında (js/ritmik.js gibi), burada sadece kaydı var
 const games={
 'ritmik-sayma':{name:'Ritmik Sayma',cat:'matematik',desc:'2 ile 9 arasında bir sayı seç, serideki boşlukları 1 dakikada doldur.',mod:()=>window.RitmikSayma},
-'ritmik-bulmaca':{name:'Ritmik Bulmaca',cat:'matematik',desc:'Ritmik sayma sorularını çöz, cevapları sayılarla çengel bulmacaya yaz. Süre 3 dakika.',mod:()=>window.RitmikBulmaca}
+'ritmik-bulmaca':{name:'Ritmik Bulmaca',cat:'matematik',desc:'Ritmik sayma sorularını çöz, cevapları sayılarla çengel bulmacaya yaz. Süre 3 dakika.',mod:()=>window.RitmikBulmaca},
+'islem-bulmacasi':{name:'İşlem Bulmacası',cat:'matematik',desc:'Toplama, çıkarma ve çarpma işlemleri kesişiyor. Boş kutuları doldur. Süre 3 dakika.',mod:()=>window.IslemBulmaca}
 };
 let live=null;
 const gameCard=([id,g])=>`<a class="game" href="#${id}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#22304A"/><path d="M19 15l14 9-14 9z" fill="#FFF6E8"/></svg><span><b>${g.name}</b><small>${g.desc}</small></span></a>`;
