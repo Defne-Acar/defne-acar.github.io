@@ -314,3 +314,46 @@ header{padding:6px 0}
 .rb-opt.rk-sw{background:var(--rk);min-height:72px}
 .rb-opt.rk-sw.no{opacity:.25;text-decoration:none}
 @media(max-height:500px) and (orientation:landscape){.rk-blob.big{width:56px;height:56px}.rb-opt.rk-sw{min-height:48px}}
+
+/* El baile de disfraces (harf bulmacası) */
+.df-gh{margin:18px 0 8px;font:600 20px Fredoka,system-ui,sans-serif}
+.df-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.df-w{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border:3px solid transparent;border-radius:18px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.df-w:hover{border-color:var(--c)}
+.df-w:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.df-tr{font:600 18px/1.2 Fredoka,system-ui,sans-serif}
+.df-es{font-size:15px;font-weight:800;color:var(--accent)}
+.df-w.ok{background:#7CC496;color:#22304A}
+.df-w.ok .df-tr{text-decoration:line-through}
+.df-w.ok .df-es{color:#22304A}
+.df-play{display:grid;gap:18px}
+.df-grid{--n:10;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;width:min(100%,520px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.df-c{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:var(--soft);font:600 clamp(16px,4.4vw,26px)/1 Fredoka,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.df-c.hit{background:#7CC496;color:#22304A}
+.df-c.sel{background:var(--c);color:#22304A;transform:scale(1.06)}
+.df-c.bad{background:#EE6A4C;color:#22304A}
+.df-find{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.df-find .df-w{padding:6px 6px}
+@media(min-width:900px),(orientation:landscape) and (min-width:700px){
+.df-play{grid-template-columns:minmax(0,520px) minmax(0,1fr);align-items:start}
+.df-find{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.df-grid{gap:3px}.df-c{border-radius:7px}}
+
+/* Doğum günü */
+.bunting{display:flex;justify-content:space-around;height:34px;overflow:hidden;pointer-events:none}
+.bunting i{width:26px;height:30px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;animation:swing 2.4s ease-in-out infinite alternate}
+.bunting i:nth-child(even){animation-delay:-1.2s}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bday .hello h1::after{content:" 🎂"}
+.bday-ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(18,24,48,.82);animation:bfade .5s ease;transition:opacity .4s}
+.bday-ov.out{opacity:0}
+.bday-ov canvas{position:absolute;inset:0;width:100%;height:100%}
+.bday-card{position:relative;max-width:520px;text-align:center;background:var(--card);color:var(--ink);padding:clamp(24px,5vw,40px);border-radius:32px;box-shadow:0 8px 0 #EE6A4C;animation:bpop .7s cubic-bezier(.2,1.4,.4,1)}
+.bday-card h2{font-size:clamp(30px,6vw,46px);font-weight:600}
+.bday-card p{margin:14px 0 22px;font-size:19px;color:var(--muted)}
+.bday-card button{font:600 22px Fredoka,system-ui,sans-serif;background:#EE6A4C;color:#22304A;border:0;border-radius:999px;padding:10px 30px;cursor:pointer;box-shadow:0 4px 0 #BF4428}
+.bday-card button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+@keyframes bfade{from{opacity:0}}
+@keyframes bpop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bunting i,.bday-card,.bday-ov{animation:none}}

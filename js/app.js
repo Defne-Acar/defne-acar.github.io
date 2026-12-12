@@ -90,7 +90,8 @@ const games={
 'renkler':{cat:'ingilizce',mod:()=>window.Renkler},
 'dias':{cat:'ispanyolca',mod:()=>window.Dias},
 'meses':{cat:'ispanyolca',mod:()=>window.Meses},
-'colores':{cat:'ispanyolca',mod:()=>window.Colores}
+'colores':{cat:'ispanyolca',mod:()=>window.Colores},
+'disfraces':{cat:'ispanyolca',mod:()=>window.Disfraces}
 };
 let live=null;
 const gameCard=([id,g])=>{const x=t('game.'+id);return `<a class="game" href="#${id}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#22304A"/><path d="M19 15l14 9-14 9z" fill="#FFF6E8"/></svg><span><b>${x.name}</b><small>${x.desc}</small></span></a>`};
